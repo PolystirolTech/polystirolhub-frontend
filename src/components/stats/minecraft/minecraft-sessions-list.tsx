@@ -126,16 +126,6 @@ export function MinecraftSessionsList({ playerUuid, serverId }: MinecraftSession
 		}
 	};
 
-	// Вычисляет длительность сессии в миллисекундах
-	const calculateSessionDuration = (
-		sessionStart: number | null,
-		sessionEnd: number | null
-	): number | null => {
-		if (sessionStart === null || sessionEnd === null) return null;
-		if (sessionEnd <= sessionStart) return null;
-		return sessionEnd - sessionStart;
-	};
-
 	if (loading && sessions.length === 0) {
 		return (
 			<StatsSection title="История сессий">
@@ -189,11 +179,13 @@ export function MinecraftSessionsList({ playerUuid, serverId }: MinecraftSession
 							const mobKills = getValue(session.mobKills);
 							const deaths = getValue(session.deaths);
 
-							// Вычисляем длительность сессии: используем playtime если есть и больше 0, иначе вычисляем из timestamps
-							const sessionDuration =
-								playtime !== null && playtime > 0
-									? playtime
-									: calculateSessionDuration(sessionStart, sessionEnd);
+							const isOpen = sessionEnd === null || sessionEnd === 0;
+							const afkTime = Math.max(0, getValue(session.afkTime) ?? 0);
+							const sessionDuration = playtime ?? (
+								sessionStart !== null && sessionEnd !== null
+									? Math.max(0, sessionEnd - sessionStart - afkTime)
+									: null
+							);
 
 							// Извлекаем дату сессии
 							let sessionDate: string | null = null;
@@ -223,11 +215,11 @@ export function MinecraftSessionsList({ playerUuid, serverId }: MinecraftSession
 								<tr key={session.id} className="border-b border-white/5 hover:bg-white/5">
 									<td className="py-3 px-4 text-sm text-white">{dateDisplay}</td>
 									<td className="py-3 px-4 text-sm text-white">
-										{sessionDuration !== null && sessionDuration > 0
-											? formatPlaytime(sessionDuration)
-											: sessionEnd === null || sessionEnd === 0
-												? 'В игре'
-												: 'Не завершена'}
+										{isOpen
+											? 'Открыта'
+											: sessionDuration === null
+												? '—'
+												: formatPlaytime(sessionDuration)}
 									</td>
 									<td className="py-3 px-4 text-sm text-white">{mobKills ?? 0}</td>
 									<td className="py-3 px-4 text-sm text-white">{deaths ?? 0}</td>
