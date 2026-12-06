@@ -11,7 +11,7 @@ import {
 	getQuestDisplayData,
 } from '@/lib/utils/quest-formatters';
 
-export function DailyQuestsWidget() {
+export function DailyQuestsWidget({ playtimeOnly = false }: { playtimeOnly?: boolean }) {
 	const { isAuthenticated } = useAuth();
 	const [quests, setQuests] = useState<UserQuestWithQuest[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
@@ -29,7 +29,8 @@ export function DailyQuestsWidget() {
 			// Filter only daily quests
 			const dailyQuests = data.filter(
 				(userQuest) =>
-					userQuest.quest.questType === 'daily' || String(userQuest.quest.questType) === 'daily'
+					String(userQuest.quest.questType) === 'daily' &&
+					(!playtimeOnly || String(userQuest.quest.conditionKey) === 'playtime_daily')
 			);
 			setQuests(dailyQuests);
 		} catch (err) {
@@ -38,7 +39,7 @@ export function DailyQuestsWidget() {
 		} finally {
 			setIsLoading(false);
 		}
-	}, [isAuthenticated]);
+	}, [isAuthenticated, playtimeOnly]);
 
 	useEffect(() => {
 		loadQuests();
@@ -88,7 +89,11 @@ export function DailyQuestsWidget() {
 		return (
 			<div className="glass-card bg-[var(--color-secondary)]/65 backdrop-blur-md border border-white/10 p-4 shadow-lg">
 				<h3 className="mb-3 text-sm font-bold text-white">Ежедневные квесты</h3>
-				<p className="text-xs text-white/60">Нет активных ежедневных квестов</p>
+				<p className="text-xs text-white/60">
+					{playtimeOnly
+						? 'Сегодня нет задания на игровое время'
+						: 'Нет активных ежедневных квестов'}
+				</p>
 			</div>
 		);
 	}
@@ -96,7 +101,12 @@ export function DailyQuestsWidget() {
 	return (
 		<div className="glass-card bg-[var(--color-secondary)]/65 backdrop-blur-md border border-white/10 p-4 shadow-lg">
 			<h3 className="mb-3 text-sm font-bold text-white">Ежедневные квесты</h3>
-			<div className="space-y-3">
+			{playtimeOnly && (
+				<p className="mb-3 text-xs text-white/70">
+					Задание аккаунта. Прогресс появляется после обновления игровой статистики.
+				</p>
+			)}
+			<div className="space-y-3" aria-live="polite">
 				{quests.map((userQuest) => {
 					const quest = userQuest.quest;
 					const {
@@ -106,7 +116,7 @@ export function DailyQuestsWidget() {
 						isCompleted,
 					} = getQuestDisplayData(userQuest);
 					const questName = formatQuestName(quest.name);
-					const rewardText = getQuestRewardText(quest.rewardXp);
+					const rewardText = getQuestRewardText(quest.rewardXp, quest.rewardBalance);
 
 					// Format playtime for playtime_daily condition
 					let progressText = `${progress} / ${targetValue}`;

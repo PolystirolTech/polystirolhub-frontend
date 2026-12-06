@@ -71,9 +71,14 @@ export function isQuestCompleted(completedAt: unknown | null | undefined): boole
 /**
  * Format quest reward text
  */
-export function getQuestRewardText(rewardXp: number | null | undefined): string {
-	if (!rewardXp || rewardXp === 0) return '';
-	return `${rewardXp} XP`;
+export function getQuestRewardText(
+	rewardXp: number | null | undefined,
+	rewardBalance?: number | null
+): string {
+	const rewards = [];
+	if (rewardXp) rewards.push(`${rewardXp} XP`);
+	if (rewardBalance) rewards.push(`${rewardBalance} ед. валюты`);
+	return rewards.join(' + ');
 }
 
 /**

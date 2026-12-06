@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth';
 import { authService } from '@/lib/auth/auth-service';
@@ -106,10 +107,12 @@ export function MinecraftStats({ serverId }: MinecraftStatsProps) {
 
 	if (!minecraftLink || !playerUuid) {
 		return (
-			<StatsEmpty
-				message="Minecraft аккаунт не привязан"
-				description="Привяжите свой Minecraft аккаунт в профиле, чтобы просматривать статистику"
-			/>
+			<div className="space-y-2">
+				<StatsEmpty message="Minecraft-аккаунт не привязан" />
+				<Link href="/profile" className="text-sm text-primary hover:underline">
+					Привязать Minecraft в профиле
+				</Link>
+			</div>
 		);
 	}
 

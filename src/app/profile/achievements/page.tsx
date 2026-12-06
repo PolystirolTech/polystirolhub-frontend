@@ -251,7 +251,7 @@ export default function MyAchievementsPage() {
 							const questName = formatQuestName(quest.name);
 							const questDescription = formatQuestDescription(quest.description);
 							const progressText = formatQuestProgress(progress, targetValue);
-							const rewardText = getQuestRewardText(quest.rewardXp);
+							const rewardText = getQuestRewardText(quest.rewardXp, quest.rewardBalance);
 							const completedAtDate = userQuest.completedAt
 								? new Date(String(userQuest.completedAt))
 								: null;
