@@ -749,7 +749,7 @@ export function ServerBrowser({ serverId }: { serverId?: string }) {
 								)}
 								<MinecraftServerTopPlayers serverId={serverId} />
 							</section>
-							<DailyQuestsWidget playtimeOnly />
+							<DailyQuestsWidget playtimeOnly serverId={serverId} />
 						</div>
 					)}
 			</main>

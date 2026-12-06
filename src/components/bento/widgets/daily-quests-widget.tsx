@@ -11,7 +11,7 @@ import {
 	getQuestDisplayData,
 } from '@/lib/utils/quest-formatters';
 
-export function DailyQuestsWidget({ playtimeOnly = false }: { playtimeOnly?: boolean }) {
+export function DailyQuestsWidget({ playtimeOnly = false, serverId }: { playtimeOnly?: boolean; serverId?: string }) {
 	const { isAuthenticated } = useAuth();
 	const [quests, setQuests] = useState<UserQuestWithQuest[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
@@ -30,7 +30,8 @@ export function DailyQuestsWidget({ playtimeOnly = false }: { playtimeOnly?: boo
 			const dailyQuests = data.filter(
 				(userQuest) =>
 					String(userQuest.quest.questType) === 'daily' &&
-					(!playtimeOnly || String(userQuest.quest.conditionKey) === 'playtime_daily')
+					(!playtimeOnly || String(userQuest.quest.conditionKey) === 'playtime_daily' ||
+						(serverId && String(userQuest.quest.conditionKey).startsWith(`minecraft_session:${serverId}:`)))
 			);
 			setQuests(dailyQuests);
 		} catch (err) {
@@ -39,7 +40,7 @@ export function DailyQuestsWidget({ playtimeOnly = false }: { playtimeOnly?: boo
 		} finally {
 			setIsLoading(false);
 		}
-	}, [isAuthenticated, playtimeOnly]);
+	}, [isAuthenticated, playtimeOnly, serverId]);
 
 	useEffect(() => {
 		loadQuests();
@@ -122,7 +123,7 @@ export function DailyQuestsWidget({ playtimeOnly = false }: { playtimeOnly?: boo
 					let progressText = `${progress} / ${targetValue}`;
 					if (
 						quest.conditionKey === 'playtime_daily' ||
-						String(quest.conditionKey) === 'playtime_daily'
+						String(quest.conditionKey).endsWith(':playtime_daily')
 					) {
 						progressText = `${formatPlaytimeSeconds(progress)} / ${formatPlaytimeSeconds(targetValue)}`;
 					}
