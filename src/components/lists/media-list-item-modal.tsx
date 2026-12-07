@@ -113,7 +113,6 @@ export function MediaListItemModal({ isOpen, onClose, onSave, mediaType, item }:
 	const [searchQuery, setSearchQuery] = useState('');
 	const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
 	const [searching, setSearching] = useState(false);
-	const [searchDebounce, setSearchDebounce] = useState<NodeJS.Timeout>();
 
 	useEffect(() => {
 		if (isOpen) {
@@ -176,8 +175,6 @@ export function MediaListItemModal({ isOpen, onClose, onSave, mediaType, item }:
 
 	// Debounced search (add mode only)
 	useEffect(() => {
-		if (searchDebounce) clearTimeout(searchDebounce);
-
 		if (isEdit || !searchQuery.trim()) {
 			setSearchResults([]);
 			return;
@@ -195,10 +192,8 @@ export function MediaListItemModal({ isOpen, onClose, onSave, mediaType, item }:
 			}
 		}, SEARCH_DEBOUNCE_MS);
 
-		setSearchDebounce(timeout);
-
 		return () => {
-			if (timeout) clearTimeout(timeout);
+			clearTimeout(timeout);
 		};
 	}, [searchQuery, isEdit, mediaType]);
 

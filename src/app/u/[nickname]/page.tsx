@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 				images: profile.header.avatar ? [profile.header.avatar] : [],
 			},
 		};
-	} catch (error) {
+	} catch {
 		return {
 			title: 'Профиль не найден',
 			description: 'Запрошенный профиль пользователя не найден.',

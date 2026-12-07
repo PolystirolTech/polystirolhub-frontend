@@ -11,7 +11,13 @@ import {
 	getQuestDisplayData,
 } from '@/lib/utils/quest-formatters';
 
-export function DailyQuestsWidget({ playtimeOnly = false, serverId }: { playtimeOnly?: boolean; serverId?: string }) {
+export function DailyQuestsWidget({
+	playtimeOnly = false,
+	serverId,
+}: {
+	playtimeOnly?: boolean;
+	serverId?: string;
+}) {
 	const { isAuthenticated } = useAuth();
 	const [quests, setQuests] = useState<UserQuestWithQuest[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
@@ -30,8 +36,10 @@ export function DailyQuestsWidget({ playtimeOnly = false, serverId }: { playtime
 			const dailyQuests = data.filter(
 				(userQuest) =>
 					String(userQuest.quest.questType) === 'daily' &&
-					(!playtimeOnly || String(userQuest.quest.conditionKey) === 'playtime_daily' ||
-						(serverId && String(userQuest.quest.conditionKey).startsWith(`minecraft_session:${serverId}:`)))
+					(!playtimeOnly ||
+						String(userQuest.quest.conditionKey) === 'playtime_daily' ||
+						(serverId &&
+							String(userQuest.quest.conditionKey).startsWith(`minecraft_session:${serverId}:`)))
 			);
 			setQuests(dailyQuests);
 		} catch (err) {

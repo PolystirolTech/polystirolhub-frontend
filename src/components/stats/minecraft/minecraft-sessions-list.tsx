@@ -181,11 +181,11 @@ export function MinecraftSessionsList({ playerUuid, serverId }: MinecraftSession
 
 							const isOpen = sessionEnd === null || sessionEnd === 0;
 							const afkTime = Math.max(0, getValue(session.afkTime) ?? 0);
-							const sessionDuration = playtime ?? (
-								sessionStart !== null && sessionEnd !== null
+							const sessionDuration =
+								playtime ??
+								(sessionStart !== null && sessionEnd !== null
 									? Math.max(0, sessionEnd - sessionStart - afkTime)
-									: null
-							);
+									: null);
 
 							// Извлекаем дату сессии
 							let sessionDate: string | null = null;

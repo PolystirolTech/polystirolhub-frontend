@@ -7,7 +7,6 @@ import { GameTypesWidget } from '@/components/admin/game-types-widget';
 import { ServerCreateForm } from '@/components/admin/server-create-form';
 import { ServersListWidget } from '@/components/admin/servers-list-widget';
 import Link from 'next/link';
-import { Footer } from '@/components/layout/footer';
 import { SystemToolsWidget } from '@/components/admin/system-tools-widget';
 
 export default function AdminPage() {
