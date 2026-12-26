@@ -41,6 +41,9 @@ jobs:
       - name: Check TypeScript types
         run: npm run type-check
 
+      - name: Check Christmas season boundaries
+        run: npm run test:christmas-season
+
       - name: Check code formatting
         run: npm run format:check
 
