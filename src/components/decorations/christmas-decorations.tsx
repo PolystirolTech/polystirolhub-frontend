@@ -1,19 +1,28 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { isChristmasSeason } from '@/lib/theme/config';
 
-/**
- * Christmas Decorations Component
- *
- * Adds snow, garland, and Christmas tree to the page
- */
-
-/**
- * Christmas Decorations Component
- *
- * Adds snow, garland, and Christmas tree to the page
- */
+/** Check the season after hydration, including when a tab stays open. */
 export function ChristmasDecorations() {
+	const [isSeason, setIsSeason] = useState(false);
+
+	useEffect(() => {
+		const update = () => setIsSeason(isChristmasSeason());
+		const initial = window.setTimeout(update, 0);
+		const interval = window.setInterval(update, 60_000);
+
+		return () => {
+			window.clearTimeout(initial);
+			window.clearInterval(interval);
+		};
+	}, []);
+
+	return isSeason ? <ChristmasScene /> : null;
+}
+
+/** Adds snow, garland, and Christmas tree to the page. */
+function ChristmasScene() {
 	const [snowflakes, setSnowflakes] = useState<
 		{
 			left: number;
